@@ -53,6 +53,22 @@ class MxLockPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   @Command
+  fun getPendingLock(invoke: Invoke) {
+    val preferences = activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    val pendingLock = preferences.getString("pending_lock", null)
+    val result = JSObject()
+    result.put("pendingLock", pendingLock)
+    invoke.resolve(result)
+  }
+
+  @Command
+  fun clearPendingLock(invoke: Invoke) {
+    val preferences = activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    preferences.edit().remove("pending_lock").apply()
+    invoke.resolve()
+  }
+
+  @Command
   fun saveConfiguration(invoke: Invoke) {
     val args = invoke.parseArgs(SaveConfigurationArgs::class.java)
     if (args.pin.isNotEmpty() && !args.pin.matches(Regex("^\\d{4,8}$"))) {

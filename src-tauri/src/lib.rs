@@ -1,9 +1,3 @@
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
-}
-
 #[cfg(target_os = "android")]
 mod android_lock {
     use serde::{Deserialize, Serialize};
@@ -118,8 +112,7 @@ mod android_lock {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
-        .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet]);
+        .plugin(tauri_plugin_opener::init());
 
     #[cfg(target_os = "android")]
     let builder = builder.plugin(android_lock::init());

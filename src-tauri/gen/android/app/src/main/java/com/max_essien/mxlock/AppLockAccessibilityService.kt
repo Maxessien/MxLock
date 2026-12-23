@@ -30,13 +30,14 @@ class AppLockAccessibilityService : AccessibilityService() {
 
     if (unlockedPackage == packageName) return
 
+    preferences.edit().putString("pending_lock", packageName).apply()
+
     startActivity(
-      Intent(this, LockActivity::class.java)
-        .putExtra(LockActivity.EXTRA_PACKAGE_NAME, packageName)
+      Intent(this, MainActivity::class.java)
         .addFlags(
           Intent.FLAG_ACTIVITY_NEW_TASK or
             Intent.FLAG_ACTIVITY_SINGLE_TOP or
-            Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS,
+            Intent.FLAG_ACTIVITY_CLEAR_TOP,
         ),
     )
   }
