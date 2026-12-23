@@ -2,7 +2,7 @@
 mod android_lock {
     use serde::{Deserialize, Serialize};
     use tauri::{
-        AppHandle, Runtime,
+        AppHandle, Runtime, Manager,
         plugin::{Builder, PluginHandle, TauriPlugin},
         State,
     };
