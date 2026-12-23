@@ -1,4 +1,6 @@
 <resources>
-    <string name="app_name">"mxlock"</string>
-    <string name="main_activity_title">"mxlock"</string>
+    <string name="app_name">mxlock</string>
+    <string name="main_activity_title">mxlock</string>
+    <string name="accessibility_service_label">mxlock app protection</string>
+    <string name="accessibility_service_description">Detects when a protected app opens so mxlock can ask for your PIN.</string>
 </resources>

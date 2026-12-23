@@ -1,50 +1,85 @@
 import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
+import { AppHeader } from "./components/AppHeader";
+import { AppSidebar } from "./components/AppSidebar";
+import { PinDialog } from "./components/PinDialog";
+import { AppsPage } from "./pages/AppsPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { useLockSettings } from "./hooks/useLockSettings";
+import type { ActivePage } from "./types/app";
 import "./App.css";
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
-
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
+  const [activePage, setActivePage] = useState<ActivePage>("overview");
+  const [pinDialogOpen, setPinDialogOpen] = useState(false);
+  const settings = useLockSettings();
+  const protectionReady =
+    settings.accessibilityEnabled &&
+    settings.pinConfigured &&
+    settings.lockedPackages.length > 0;
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
+    <div className="app-shell">
+      <AppSidebar
+        activePage={activePage}
+        lockedAppCount={settings.lockedPackages.length}
+        onNavigate={setActivePage}
+      />
+      <main className="main-content">
+        <AppHeader
+          activePage={activePage}
+          onHelp={() =>
+            settings.setNotice(
+              "Choose apps to protect, set a PIN, then enable mxlock in Accessibility settings.",
+            )
+          }
         />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+        <div className="page-content">
+          {settings.notice && (
+            <div className="notice" role="status">
+              <span>{settings.notice}</span>
+              <button
+                aria-label="Dismiss notification"
+                onClick={() => settings.setNotice("")}
+              >
+                ×
+              </button>
+            </div>
+          )}
+
+          {activePage === "overview" ? (
+            <OverviewPage
+              lockedApps={settings.lockedApps}
+              lockedAppCount={settings.lockedPackages.length}
+              pinConfigured={settings.pinConfigured}
+              accessibilityEnabled={settings.accessibilityEnabled}
+              protectionReady={protectionReady}
+              onChooseApps={() => setActivePage("apps")}
+              onSetPin={() => setPinDialogOpen(true)}
+              onEnableAccessibility={() => void settings.openAccessibilitySettings()}
+            />
+          ) : (
+            <AppsPage
+              apps={settings.apps}
+              lockedPackages={settings.lockedPackages}
+              loading={settings.loading}
+              saving={settings.saving}
+              android={settings.android}
+              onToggleApp={(app) => void settings.toggleApp(app)}
+              onDone={() => setActivePage("overview")}
+            />
+          )}
+        </div>
+      </main>
+
+      {pinDialogOpen && (
+        <PinDialog
+          configured={settings.pinConfigured}
+          saving={settings.saving}
+          onClose={() => setPinDialogOpen(false)}
+          onSave={(pin) => settings.persistConfiguration(settings.lockedPackages, pin)}
+        />
+      )}
+    </div>
   );
 }
 
